@@ -1548,7 +1548,7 @@ function tabB() {
     { label: CL_NAME, end: "האשכול", vals: cT, color: COL["ref-cluster"], w: mB ? 2.2 : 3 }]
     .concat(mB ? [{ label: M.name, end: M.name, vals: mB.trend[p], color: COL["src-btl"], w: 3 }] : []);
   out.panels.push({ id: "trend", full: true, slug: `btl-salary-trend-${p}`,
-    head: h1, meta: `ביטוח לאומי · ${POPL[p]} · ₪ לחודש עבודה`, take: t1,
+    head: h1, meta: `ביטוח לאומי · ${POPL[p]} · ₪ לחודש עבודה, נומינלי`, take: t1,
     sub: `בשנים ${rng(YRS[0], YRS[LI - 1])}: בין ${N(fP(lo))} ל-${N(fP(hi))} מהממוצע הארצי.${mNA ? ` <b>${esc(M.name)}: ${esc(mNA)}.</b>` : ""}${mPart ? ` <b>${esc(M.name)}: ${mPart}, ואינה בסך האשכול.</b>` : ""}`,
     model: W => paintLines({ label: t1.replace(/<[^>]+>/g, ""), xs: YRS, series, fmt: fI, shadeLast: outR ? `${YRS[LI]} — שנת המלחמה` : null,
       legend: series.slice().reverse().map(se => se.dash ? LG.nat("הארץ") : LG.ln(se.label, se.color)),
@@ -1556,7 +1556,7 @@ function tabB() {
     table: { cols: [{ k: "y", label: "שנה" }, ...(mB ? [{ k: "m", label: `שכר ממוצע · ${M.name} (₪)`, num: true, fmt: f0, dec: 0 }] : []), { k: "c", label: "שכר ממוצע · האשכול (₪)", num: true, fmt: f0, dec: 0 },
       { k: "n", label: "שכר ממוצע · הארץ (₪)", num: true, fmt: f0, dec: 0 }, { k: "r", label: "האשכול מהממוצע הארצי (%)", num: true, fmt: fP, dec: 1 }, ...(mB ? [{ k: "mr", label: `${M.name} מהממוצע הארצי (%)`, num: true, fmt: fP, dec: 1 }] : [])],
       rows: YRS.map((y, i) => ({ y, m: mB ? mB.trend[p][i] : null, c: cT[i], n: nT[i], r: cRat[i], mr: mB && ok(mB.trend[p][i]) ? 100 * mB.trend[p][i] / nT[i] : null })) },
-    caveat: [war(p), "שקלי הביטוח הלאומי אינם ברי-השוואה לשקלי הלמ\"ס."],
+    caveat: [war(p), "<b>שקלים נומינליים</b>, בלי מדד מחירים — היחס לממוצע הארצי אינו מושפע מכך. שקלי הביטוח הלאומי אינם ברי-השוואה לשקלי הלמ\"ס."],
     source: SRCLINE.b(), pngSub: `שכר ממוצע לחודש עבודה · ${POPL[p]} · ${rng(YRS[0], YRS[LI])} · ${YRS[LI]} — שנה חריגה (שנת המלחמה)`, cm: { y: rng(YRS[0], YRS[LI]) } });
 
   /* פאנל 2 · התפלגות השכר */
@@ -1614,8 +1614,8 @@ function tabB() {
   const ntS = nice(Math.min(...vAll), Math.max(...vAll), 3);
   const smOrd = [...AUTHS].sort((x, y) => ST.s === "name" ? byName(x.name, y.name) : ((y.btl ? y.btl.trend[p][LI] : -1) - (x.btl ? x.btl.trend[p][LI] : -1)));
   out.panels.push({ id: "smB", full: true, after: mobMore("smB", NA, "הרשויות"), slug: `btl-trend-by-authority-${p}`,
-    head: h4, meta: `ביטוח לאומי · ${POPL[p]} · ₪ לחודש עבודה · כל המשבצות על אותו ציר`, take: t4,
-    sub: `בכל משבצת: הרשות (קו מלא) מול הארץ (מקווקו); בארץ השכר עלה ב-${N(fP(gNat))} מאז ${YRS[0]}.`,
+    head: h4, meta: `ביטוח לאומי · ${POPL[p]} · ₪ לחודש עבודה, נומינלי · כל המשבצות על אותו ציר`, take: t4,
+    sub: `בכל משבצת: הרשות (קו מלא) מול הארץ (מקווקו); בארץ השכר הנומינלי עלה ב-${N(fP(gNat))} מאז ${YRS[0]}.`,
     model: W => paintGrid({ cap: "smB", label: t4.replace(/<[^>]+>/g, ""), minW: 205, cellH: 128, legend: (M ? [LG.sel(M.name + " (הרשות שלי)")] : []).concat([LG.ln("הרשות", COL["src-btl"]), LG.nat("הארץ")]),
       shared: { xs: YRS, lo: ntS.lo, hi: ntS.hi, ticks: ntS.ticks.filter((t, i, a) => i === 0 || i === a.length - 1 || a.length <= 3) },
       facets: smOrd.map(a => a.btl ? { kind: "lines", title: a.name, sel: M && M.id === a.id, value: fI(a.btl.trend[p][LI]), fmt: fI,
@@ -1626,9 +1626,10 @@ function tabB() {
     table: { cols: [{ k: "name", label: "רשות" }, ...YRS.map(y => ({ k: "y" + y, label: `שכר ממוצע ${y} (₪)`, num: true, fmt: f0, dec: 0 }))],
       rows: smOrd.map(a => Object.assign({ name: a.name, _sel: M && M.id === a.id, _na: a.btl ? null : btlNA(a) }, ...YRS.map((y, i) => ({ ["y" + y]: a.btl ? a.btl.trend[p][i] : null }))))
         .concat([Object.assign({ name: "הארץ", _pin: 1 }, ...YRS.map((y, i) => ({ ["y" + y]: nT[i] })))]) },
-    caveat: warS, source: SRCLINE.b(), pngSub: `שכר ${POPTHE[p]} · כל הרשויות · ${rng(YRS[0], YRS[LI])} · ${YRS[LI]} — שנה חריגה (שנת המלחמה)`, cm: { y: rng(YRS[0], YRS[LI]) } });
+    caveat: [warS, "<b>שינוי נומינלי</b>, בלי מדד מחירים."], source: SRCLINE.b(), pngSub: `שכר ${POPTHE[p]} · כל הרשויות · ${rng(YRS[0], YRS[LI])} · ${YRS[LI]} — שנה חריגה (שנת המלחמה)`, cm: { y: rng(YRS[0], YRS[LI]) } });
 
-  out.panels.forEach(P => P.pngNote = `${YRS[LI]} — שנה חריגה (שנת המלחמה): מספר העובדים ירד, וההרכב השתנה.`);
+  out.panels.forEach(P => P.pngNote = `${YRS[LI]} — שנה חריגה (שנת המלחמה): מספר העובדים ירד, וההרכב השתנה.`
+    + (P.id === "trend" || P.id === "smB" ? " השכר נומינלי, בלי מדד מחירים." : ""));
   /* טבלה חיה */
   out.live = { id: "liveB", slug: `authorities-btl-${p}`, title: `כל הנתונים לפי רשות · ביטוח לאומי · ${POPL[p]}`,
     cols: [{ k: "name", label: "רשות" }, { k: "sal", label: `שכר ממוצע ${YRS[LI]} (₪)`, num: true, fmt: f0, dec: 0 }, { k: "r", label: "% מהממוצע הארצי", num: true, fmt: fP, dec: 1 },
